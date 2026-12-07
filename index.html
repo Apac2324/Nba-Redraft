@@ -1,1 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Redraft — Rebuild the League, Season by Season</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --panel: #131a2a;
+    --panel-2: #1a2338;
+    --border: #283552;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --blue: #3b82f6;
+    --green: #10b981;
+    --red: #ef4444;
+    --gold: #eab308;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .hud { display: flex; gap: 18px; align-items: center; font-size: 0.9rem; }
+  .hud-item { background: var(--panel-2); padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); }
+  .hud-item strong { color: var(--accent); }
+  main { max-width: 1280px; width: 100%; margin: 0 auto; padding: 20px; flex: 1; }
+  button { cursor: pointer; border: none; border-radius: 6px; font-weight: 600; transition: 0.15s; font-size: 0.9rem; }
+  .btn-primary { background: var(--accent); color: #fff; padding: 10px 18px; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 5px 10px; font-size: 0.8rem; }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+  .btn-success { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); padding: 5px 10px; font-size: 0.8rem; }
+  .btn-success:hover { background: var(--green); color: #fff; }
+
+  /* Setup Screen */
+  .setup-box { max-width: 900px; margin: 20px auto; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .setup-box h1 { font-size: 1.8rem; margin-bottom: 6px; }
+  .setup-box p.sub { color: var(--muted); margin-bottom: 24px; }
+  .section-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+  .run-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 26px; }
+  .run-card { background: var(--panel-2); border: 2px solid var(--border); border-radius: 8px; padding: 14px; cursor: pointer; transition: 0.15s; }
+  .run-card.active { border-color: var(--accent); background: rgba(249,115,22,0.1); }
+  .run-card h3 { font-size: 1rem; margin-bottom: 4px; }
+  .run-card p { font-size: 0.8rem; color: var(--muted); }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 24px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+  .team-btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 6px; text-align: left; display: flex; flex-direction: column; gap: 3px; }
+  .team-btn.active { border-color: var(--accent); background: rgba(249,115,22,0.15); }
+  .team-btn .abbr { font-weight: 800; font-size: 1rem; }
+  .team-btn .tname { font-size: 0.75rem; color: var(--muted); }
+  .team-btn .target { font-size: 0.72rem; color: var(--gold); }
+
+  /* Dashboard Grid */
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+  .card-header h2 { font-size: 1.1rem; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-transform: uppercase; }
+  td { padding: 8px 6px; border-bottom: 1px solid rgba(40,53,82,0.5); }
+  tr.user-row { background: rgba(249,115,22,0.14); font-weight: 700; }
+  tr.starter-row { background: rgba(16,185,129,0.08); }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+  .pos-G { background: rgba(59,130,246,0.2); color: #93c5fd; }
+  .pos-F { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .pos-C { background: rgba(234,179,8,0.2); color: #fde047; }
+  .ovr-pill { font-weight: 800; padding: 2px 7px; border-radius: 4px; background: var(--panel-2); }
+  .ovr-90 { color: #facc15; border: 1px solid rgba(250,204,21,0.4); }
+  .ovr-80 { color: #38bdf8; }
+  .ovr-70 { color: #94a3b8; }
+
+  /* Draft & Tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { background: var(--panel-2); color: var(--muted); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; border: 1px solid var(--border); }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .draft-log { max-height: 220px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 0.82rem; display: flex; flex-direction: column; gap: 5px; }
+  .draft-log div.user-pick { color: var(--accent); font-weight: 700; }
+
+  /* Playoffs & Summary */
+  .playoff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .series-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 0.84rem; margin-bottom: 8px; }
+  .series-box.highlight { border-color: var(--accent); }
+  .trophy-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .trophy { background: rgba(234,179,8,0.15); border: 1px solid var(--gold); color: #fef08a; padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+  .tier-badge { font-size: 2.4rem; font-weight: 900; color: var(--gold); }
+  .banner { background: linear-gradient(90deg, rgba(249,115,22,0.2), rgba(59,130,246,0.15)); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🏀 NBA <span>REDRAFT</span></div>
+  <div class="hud" id="hud" style="display:none;">
+    <div class="hud-item">Club: <strong id="hud-team">-</strong></div>
+    <div class="hud-item">Season: <strong id="hud-year">-</strong></div>
+    <div class="hud-item">Titles: <strong id="hud-titles">0</strong></div>
+    <div class="hud-item">Score: <strong id="hud-score">0</strong></div>
+    <button class="btn-secondary" onclick="resetGame()">New Run</button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<script>
+// ==================== NBA FRANCHISES ====================
+const NBA_TEAMS = [
+  { id: 'ATL', name: 'Atlanta Hawks', conf: 'East', target: 320 },
+  { id: 'BOS', name: 'Boston Celtics', conf: 'East', target: 420 },
+  { id: 'BKN', name: 'Brooklyn Nets', conf: 'East', target: 310 },
+  { id: 'CHA', name: 'Charlotte Hornets', conf: 'East', target: 280 },
+  { id: 'CHI', name: 'Chicago Bulls', conf: 'East', target: 330 },
+  { id: 'CLE', name: 'Cleveland Cavaliers', conf: 'East', target: 360 },
+  { id: 'DAL', name: 'Dallas Mavericks', conf: 'West', target: 360 },
+  { id: 'DEN', name: 'Denver Nuggets', conf: 'West', target: 370 },
+  { id: 'DET', name: 'Detroit Pistons', conf: 'East', target: 300 },
+  { id: 'GSW', name: 'Golden State Warriors', conf: 'West', target: 430 },
+  { id: 'HOU', name: 'Houston Rockets', conf: 'West', target: 340 },
+  { id: 'IND', name: 'Indiana Pacers', conf: 'East', target: 320 },
+  { id: 'LAC', name: 'LA Clippers', conf: 'West', target: 340 },
+  { id: 'LAL', name: 'Los Angeles Lakers', conf: 'West', target: 410 },
+  { id: 'MEM', name: 'Memphis Grizzlies', conf: 'West', target: 330 },
+  { id: 'MIA', name: 'Miami Heat', conf: 'East', target: 390 },
+  { id: 'MIL', name: 'Milwaukee Bucks', conf: 'East', target: 380 },
+  { id: 'MIN', name: 'Minnesota Timberwolves', conf: 'West', target: 310 },
+  { id: 'NOP', name: 'New Orleans Pelicans', conf: 'West', target: 300 },
+  { id: 'NYK', name: 'New York Knicks', conf: 'East', target: 330 },
+  { id: 'OKC', name: 'Oklahoma City Thunder', conf: 'West', target: 370 },
+  { id: 'ORL', name: 'Orlando Magic', conf: 'East', target: 300 },
+  { id: 'PHI', name: 'Philadelphia 76ers', conf: 'East', target: 350 },
+  { id: 'PHX', name: 'Phoenix Suns', conf: 'West', target: 350 },
+  { id: 'POR', name: 'Portland Trail Blazers', conf: 'West', target: 320 },
+  { id: 'SAC', name: 'Sacramento Kings', conf: 'West', target: 290 },
+  { id: 'SAS', name: 'San Antonio Spurs', conf: 'West', target: 390 },
+  { id: 'TOR', name: 'Toronto Raptors', conf: 'East', target: 350 },
+  { id: 'UTA', name: 'Utah Jazz', conf: 'West', target: 330 },
+  { id: 'WAS', name: 'Washington Wizards', conf: 'East', target: 290 }
+];
+
+// ==================== REAL NBA DRAFT CLASSES (2011 - 2025) ====================
+// Format: [Name, Pos, PeakRating, RealPick]
+const DRAFT_CLASSES = {
+  2011: [
+    ["Kawhi Leonard","F",95,15],["Kyrie Irving","G",92,1],["Jimmy Butler","F",92,30],["Klay Thompson","G",90,11],
  
