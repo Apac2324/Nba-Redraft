@@ -1,270 +1,203 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NBA Redraft — Rewrite Basketball History</title>
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --panel: #131b2e;
-      --panel-light: #1c2640;
-      --accent: #f97316;
-      --accent-hover: #ea580c;
-      --gold: #eab308;
-      --green: #22c55e;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #263352;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-    }
-    .container { max-width: 1100px; width: 100%; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    h1 { margin: 0; font-size: 1.8rem; letter-spacing: -0.5px; }
-    h1 span { color: var(--accent); }
-    .badge {
-      background: var(--panel-light);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-    }
-    .card h2 { margin-top: 0; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    select, button {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-light);
-      color: var(--text);
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-    button.primary:hover { background: var(--accent-hover); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .player-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
-    }
-    .player-row:last-child { border-bottom: none; }
-    .ovr {
-      background: var(--panel-light);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-    }
-    .log {
-      max-height: 260px;
-      overflow-y: auto;
-      background: #080b12;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      line-height: 1.5;
-      border: 1px solid var(--border);
-    }
-    .log p { margin: 4px 0; }
-    .highlight { color: var(--accent); font-weight: 600; }
-    .champ { color: var(--gold); font-weight: 700; }
-    .trophies {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .medal {
-      background: rgba(234, 179, 8, 0.15);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NBA Redraft — Rebuild the League, Season by Season</title>
+<style>
+  :root {
+    --bg: #0c0e12;
+    --surface: #141820;
+    --surface-2: #1c222d;
+    --border: #2a3242;
+    --text: #f1f5f9;
+    --muted: #8b96a8;
+    --accent: #f97316;
+    --accent-dim: rgba(249, 115, 22, 0.14);
+    --gold: #eab308;
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { font-weight: 900; font-size: 1.25rem; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: var(--accent); }
+  .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-pill {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .nav-pill.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+  .nav-pill:disabled { opacity: 0.4; cursor: not-allowed; }
+  .hud { display: flex; gap: 14px; align-items: center; font-size: 0.82rem; font-weight: 700; }
+  .hud-item { background: var(--surface-2); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); }
+  .hud-item span { color: var(--accent); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  .card-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 850px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  button {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover:not(:disabled) { opacity: 0.9; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+  .run-option {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .run-option:hover, .run-option.selected { border-color: var(--accent); background: var(--accent-dim); }
+  .club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .club-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .club-card:hover { border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
+  tr.my-row { background: var(--accent-dim); font-weight: 700; }
+  tr.playoff-line td { border-bottom: 2px dashed var(--accent); }
+  .badge { padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); }
+  .badge.gold { color: var(--gold); border-color: var(--gold); background: rgba(234,179,8,0.12); }
+  .badge.green { color: var(--green); border-color: var(--green); background: rgba(34,197,94,0.12); }
+  .badge.accent { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+  .filter-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .scroll-box { max-height: 440px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .form-dots { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0; }
+  .dot { width: 14px; height: 14px; border-radius: 3px; font-size: 9px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+  .dot.W { background: var(--green); color: #000; }
+  .dot.L { background: var(--red); color: #fff; }
+  .award-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .award-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700; }
+  .award-val { font-size: 1rem; font-weight: 800; color: var(--gold); margin-top: 3px; }
+  .hidden { display: none !important; }
+</style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div>
-      <h1>NBA <span>REDRAFT</span></h1>
-      <div style="color: var(--muted); font-size: 0.9rem;">Rewind the clock. Draft with hindsight. Build a dynasty.</div>
-    </div>
-    <div style="display:flex; gap:10px; align-items:center;">
-      <span class="badge" id="seasonBadge">Era: Not Started</span>
-      <span class="badge" id="ringsBadge">Rings: 0</span>
-    </div>
-  </header>
 
-  <!-- Setup Panel -->
-  <div class="card" id="setupPanel" style="margin-bottom: 20px;">
-    <h2>1. Choose Your Franchise & Starting Redraft Era</h2>
-    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-      <select id="teamSelect">
-        <option value="Detroit Pistons">Detroit Pistons</option>
-        <option value="Cleveland Cavaliers">Cleveland Cavaliers</option>
-        <option value="Denver Nuggets">Denver Nuggets</option>
-        <option value="Oklahoma City Thunder">Oklahoma City Thunder</option>
-        <option value="Golden State Warriors">Golden State Warriors</option>
-        <option value="Dallas Mavericks">Dallas Mavericks</option>
-        <option value="San Antonio Spurs">San Antonio Spurs</option>
-        <option value="Boston Celtics">Boston Celtics</option>
-      </select>
-      <select id="eraSelect">
-        <option value="2003">2003 Redraft Class (LeBron, Wade, Melo, Bosh)</option>
-        <option value="2009">2009 Redraft Class (Curry, Harden, Griffin, DeRozan)</option>
-        <option value="2018">2018 Redraft Class (Luka, SGA, Brunson, Trae, JJJ)</option>
-      </select>
-      <button class="primary" onclick="startGame()">Start Redraft</button>
-    </div>
-    <div style="margin-top:14px;">
-      <strong style="font-size:0.85rem; color:var(--muted);">S-Tier Franchise Medals Unlocked:</strong>
-      <div class="trophies" id="trophyCabinet"><span style="color:var(--muted); font-size:0.85rem;">Win an NBA Championship with a franchise to earn its S-Tier Medal.</span></div>
-    </div>
+<div class="topbar">
+  <div class="brand">🏀 NBA <span>REDRAFT</span></div>
+  <div class="nav-pills" id="navPills">
+    <button class="nav-pill active" data-tab="setup" onclick="switchTab('setup')">Setup</button>
+    <button class="nav-pill" data-tab="roster" id="tab-roster" onclick="switchTab('roster')" disabled>Roster & Trade</button>
+    <button class="nav-pill" data-tab="draft" id="tab-draft" onclick="switchTab('draft')" disabled>Draft</button>
+    <button class="nav-pill" data-tab="season" id="tab-season" onclick="switchTab('season')" disabled>Season</button>
+    <button class="nav-pill" data-tab="review" id="tab-review" onclick="switchTab('review')" disabled>Review</button>
+    <button class="nav-pill" data-tab="record" id="tab-record" onclick="switchTab('record')" disabled>Record</button>
+    <button class="nav-pill" data-tab="trophy" onclick="switchTab('trophy')">Trophy Cabinet</button>
   </div>
-
-  <!-- Main Game Grid -->
-  <div class="grid" id="gameBoard" style="display:none;">
-    <!-- Draft Board -->
-    <div class="card">
-      <h2 id="draftHeader">Draft Board — Your Pick!</h2>
-      <div id="draftPool"></div>
-    </div>
-
-    <!-- Roster & Season Sim -->
-    <div class="card">
-      <h2 id="rosterHeader">Your Starting Five</h2>
-      <div id="myRoster"></div>
-      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="primary" id="simBtn" onclick="simulateSeason()" disabled>Simulate 82-Game Season & Playoffs</button>
-        <button onclick="resetToSetup()">New Franchise / Era</button>
-      </div>
-      <h2 style="margin-top:20px;">League Feed & Results</h2>
-      <div class="log" id="gameLog"></div>
-    </div>
+  <div class="hud">
+    <div class="hud-item" id="hudSeason">S2016</div>
+    <div class="hud-item">TEAM <span id="hudTeam">—</span></div>
+    <div class="hud-item">SCORE <span id="hudScore">0</span></div>
   </div>
 </div>
 
-<script>
-const DRAFT_CLASSES = {
-  "2003": [
-    { name: "LeBron James", pos: "SF", peakOvr: 99, rookieOvr: 84 },
-    { name: "Dwyane Wade", pos: "SG", peakOvr: 96, rookieOvr: 81 },
-    { name: "Carmelo Anthony", pos: "SF", peakOvr: 93, rookieOvr: 82 },
-    { name: "Chris Bosh", pos: "PF", peakOvr: 91, rookieOvr: 78 },
-    { name: "Kyle Korver", pos: "SG", peakOvr: 83, rookieOvr: 72 },
-    { name: "David West", pos: "PF", peakOvr: 86, rookieOvr: 73 },
-    { name: "Boris Diaw", pos: "PF", peakOvr: 82, rookieOvr: 72 },
-    { name: "Josh Howard", pos: "SF", peakOvr: 84, rookieOvr: 74 },
-    { name: "Mo Williams", pos: "PG", peakOvr: 83, rookieOvr: 71 },
-    { name: "Kirk Hinrich", pos: "PG", peakOvr: 82, rookieOvr: 75 },
-    { name: "Chris Kaman", pos: "C", peakOvr: 83, rookieOvr: 74 },
-    { name: "Kendrick Perkins", pos: "C", peakOvr: 80, rookieOvr: 70 },
-    { name: "Darko Milicic", pos: "C", peakOvr: 73, rookieOvr: 69 },
-    { name: "Leandro Barbosa", pos: "PG", peakOvr: 82, rookieOvr: 73 },
-    { name: "Zaza Pachulia", pos: "C", peakOvr: 78, rookieOvr: 70 }
-  ],
-  "2009": [
-    { name: "Stephen Curry", pos: "PG", peakOvr: 98, rookieOvr: 80 },
-    { name: "James Harden", pos: "SG", peakOvr: 96, rookieOvr: 78 },
-    { name: "Blake Griffin", pos: "PF", peakOvr: 92, rookieOvr: 83 },
-    { name: "DeMar DeRozan", pos: "SF", peakOvr: 89, rookieOvr: 75 },
-    { name: "Jrue Holiday", pos: "PG", peakOvr: 88, rookieOvr: 74 },
-    { name: "Ricky Rubio", pos: "PG", peakOvr: 83, rookieOvr: 75 },
-    { name: "Tyreke Evans", pos: "SG", peakOvr: 84, rookieOvr: 80 },
-    { name: "Jeff Teague", pos: "PG", peakOvr: 83, rookieOvr: 72 },
-    { name: "Taj Gibson", pos: "PF", peakOvr: 81, rookieOvr: 73 },
-    { name: "Danny Green", pos: "SG", peakOvr: 82, rookieOvr: 70 },
-    { name: "Wesley Matthews", pos: "SG", peakOvr: 82, rookieOvr: 72 },
-    { name: "Patrick Beverley", pos: "PG", peakOvr: 80, rookieOvr: 70 },
-    { name: "Brandon Jennings", pos: "PG", peakOvr: 83, rookieOvr: 77 },
-    { name: "Ty Lawson", pos: "PG", peakOvr: 84, rookieOvr: 74 },
-    { name: "Hasheem Thabeet", pos: "C", peakOvr: 71, rookieOvr: 68 }
-  ],
-  "2018": [
-    { name: "Luka Doncic", pos: "PG", peakOvr: 98, rookieOvr: 84 },
-    { name: "Shai Gilgeous-Alexander", pos: "SG", peakOvr: 97, rookieOvr: 77 },
-    { name: "Jalen Brunson", pos: "PG", peakOvr: 93, rookieOvr: 74 },
-    { name: "Trae Young", pos: "PG", peakOvr: 91, rookieOvr: 80 },
-    { name: "Jaren Jackson Jr.", pos: "PF", peakOvr: 90, rookieOvr: 78 },
-    { name: "Mikal Bridges", pos: "SF", peakOvr: 87, rookieOvr: 75 },
-    { name: "Michael Porter Jr.", pos: "SF", peakOvr: 85, rookieOvr: 74 },
-    { name: "Deandre Ayton", pos: "C", peakOvr: 85, rookieOvr: 80 },
-    { name: "Anfernee Simons", pos: "SG", peakOvr: 84, rookieOvr: 71 },
-    { name: "Collin Sexton", pos: "SG", peakOvr: 83, rookieOvr: 76 },
-    { name: "Miles Bridges", pos: "PF", peakOvr: 84, rookieOvr: 74 },
-    { name: "Mitchell Robinson", pos: "C", peakOvr: 82, rookieOvr: 73 },
-    { name: "Wendell Carter Jr.", pos: "C", peakOvr: 82, rookieOvr: 75 },
-    { name: "Bruce Brown", pos: "SG", peakOvr: 81, rookieOvr: 71 },
-    { name: "Marvin Bagley III", pos: "PF", peakOvr: 78, rookieOvr: 77 }
-  ]
-};
+<div class="wrap">
 
-const RIVAL_TEAMS = [
-  "Los Angeles Lakers", "Miami Heat", "Boston Celtics",
-  "Phoenix Suns", "Milwaukee Bucks", "New York Knicks"
-];
+  <!-- TAB 1: SETUP -->
+  <div id="view-setup">
+    <div class="card">
+      <div class="card-title">Inherit a real franchise and draft your way to a Larry O'Brien Trophy.</div>
+      <p style="color:var(--muted); margin-top:0;">Take charge of any NBA franchise, manage your roster & trade picks, and re-draft with hindsight. Every player is rated on how he actually performed, season by season to 2026.</p>
 
-let state = {
-  team: "",
-  era: 2003,
-  yearOffset: 0,
-  pool: [],
-  roster: [],
-  aiTeams: {},
-  rings: 0,
-  medals: JSON.parse(localStorage.getItem("nba_redraft_medals") || "[]")
-};
+      <h3 style="margin:16px 0 8px;">1. Choose your run (every run ends 2026)</h3>
+      <div class="grid-3" id="runSelector">
+        <div class="run-option selected" data-run="era2016" onclick="selectRun('era2016', this)">
+          <strong>Full Dynasty (2016–2026)</strong>
+          <div style="color:var(--muted); font-size:0.8rem; margin-top:4px;">11 seasons. Inherit a core and build through 11 hindsight drafts.</div>
+        </div>
+        <div class="run-option" data-run="era2020" onclick="selectRun('era2020', this)">
+          <strong>Modern Era (2020–2026)</strong>
+          <div style="color:var(--muted); font-size:0.8rem; margin-top:4px;">7 seasons. Fast-paced modern superstar era.</div>
+        </div>
+        <div class="run-option" data-run="yearzero" onclick="selectRun('yearzero', this)">
+          <strong>Year Zero (2017–2026)</strong>
+          <div style="color:var(--muted); font-size:0.8rem; margin-top:4px;">Nobody keeps their roster. One giant snake draft, 16 franchises from scratch.</div>
+        </div>
+      </div>
 
-renderMedals();
+      <h3 style="margin:20px 0 8px;">2. Choose your franchise</h3>
+      <p style="color:var(--muted); font-size:0.82rem; margin-top:0;">Every franchise has an <strong>S-Tier score</strong> to chase. Reach it in a full run and the medal's yours.</p>
+      <div class="club-grid" id="clubGrid"></div>
+    </div>
+  </div>
 
-function log(msg, cls = "") {
-  const el = document.getElementById("gameLog");
-  const p = document.createElement("p");
-  if (cls) p.className = cls;
-  p.innerHTML = msg;
-  el.prepend(p);
-}
+  <!-- TAB 2: ROSTER & TRADE CENTRE -->
+  <div id="view-roster" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span id="rosterTitle">Your Roster</span>
+          <span class="badge accent" id="rosterOvrBadge">OVR —</span>
+        </div>
+        <div style="margin-bottom:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span style="color:var(--muted); font-size:0.8rem;">Your Draft Picks:</span>
+          <div id="myPicksList" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+        </div>
+        <div class="scroll-box">
+          <table>
+            <thead><tr><th>Player</th><th>Pos</th><th>Age</th><th>OVR</th><th>Action</th></tr></thead>
+            <tbody id="myRosterTable"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:var(--muted); font-size:0.8rem;">Roster cap: 10 players (cut players enter the Draft Pool)</span>
+          <button class="primary" onclick="proceedToDraft()">Proceed to Draft →</button>
+        </div>
+      </div>
 
-function renderMedals() {
+      <div class="card">
+        <div class="card-title">
+          <span>Trade Centre (Closes at the Draft)</span>
+          <select id="tradePartnerSelect" onchange="renderTradePartner()"></select>
+        </div>
